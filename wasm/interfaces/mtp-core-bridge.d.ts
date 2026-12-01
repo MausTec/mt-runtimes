@@ -1,5 +1,8 @@
 /** @module Interface mtp:core/bridge@0.2.0 **/
 export function init(): void;
+/**
+ * @throws {Error & { payload: string }} The error of the result, as the `payload` of the thrown error.
+ */
 export function loadPlugin(json: string): number;
 export function freePlugin(slot: number): void;
 export function setPluginConfig(slot: number, configJson: string): boolean;
