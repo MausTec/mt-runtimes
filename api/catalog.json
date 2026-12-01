@@ -14,8 +14,13 @@
             },
             {
                 "version": "1.3.0",
-                "status": "current",
+                "status": "supported",
                 "fingerprint": "7a3414dac18c1943eea2af4c3fbd00331936e45e932f574e200aab402bcb90b0"
+            },
+            {
+                "version": "1.3.3",
+                "status": "current",
+                "fingerprint": "6f46f1d28fa6fd7ed270698fcbd6f397e37b58a4d270ffdd30bb42c1f2bcf370"
             }
         ]
     },
