@@ -36,7 +36,7 @@ export interface ArgValueNullVal {
  * 
  * ## `"host-dispatch-failed"`
  */
-export type RuntimeErrorKind = 'unknown' | 'var-not-set' | 'cycle-detected' | 'missing-return' | 'arg-count-mismatch' | 'missing-arg' | 'unknown-arg' | 'type-mismatch' | 'host-dispatch-failed';
+export type RuntimeErrorKind = "unknown" | "var-not-set" | "cycle-detected" | "missing-return" | "arg-count-mismatch" | "missing-arg" | "unknown-arg" | "type-mismatch" | "host-dispatch-failed";
 export interface HostError {
   kind: RuntimeErrorKind,
   message: string,
@@ -68,7 +68,7 @@ export interface HostResult {
  * 
  * ## `"error"`
  */
-export type TraceKind = 'action-enter' | 'action-exit' | 'event-enter' | 'event-exit' | 'fn-enter' | 'fn-exit' | 'cond-eval' | 'loop-iter' | 'note' | 'error';
+export type TraceKind = "action-enter" | "action-exit" | "event-enter" | "event-exit" | "fn-enter" | "fn-exit" | "cond-eval" | "loop-iter" | "note" | "error";
 export interface ExecutionResult {
   value: ArgValue,
   error: number,

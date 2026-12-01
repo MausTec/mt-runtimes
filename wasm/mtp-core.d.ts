@@ -11,25 +11,63 @@ import type * as WasiFilesystemPreopens from './interfaces/wasi-filesystem-preop
 import type * as WasiFilesystemTypes from './interfaces/wasi-filesystem-types.js'; // wasi:filesystem/types@0.2.2
 import type * as WasiIoError from './interfaces/wasi-io-error.js'; // wasi:io/error@0.2.2
 import type * as WasiIoStreams from './interfaces/wasi-io-streams.js'; // wasi:io/streams@0.2.2
-import type * as MtpCoreBridge from './interfaces/mtp-core-bridge.js'; // mtp:core/bridge@0.2.0
+import type * as MtpCoreBridgeExports from './interfaces/mtp-core-bridge.js'; // mtp:core/bridge@0.2.0
 export interface ImportObject {
-  'mtp:core/host-callbacks@0.2.0': typeof MtpCoreHostCallbacks,
-  'mtp:core/types@0.2.0': typeof MtpCoreTypes,
-  'wasi:cli/environment@0.2.2': typeof WasiCliEnvironment,
-  'wasi:cli/exit@0.2.2': typeof WasiCliExit,
-  'wasi:cli/stderr@0.2.2': typeof WasiCliStderr,
-  'wasi:cli/stdin@0.2.2': typeof WasiCliStdin,
-  'wasi:cli/stdout@0.2.2': typeof WasiCliStdout,
-  'wasi:clocks/wall-clock@0.2.2': typeof WasiClocksWallClock,
-  'wasi:filesystem/preopens@0.2.2': typeof WasiFilesystemPreopens,
-  'wasi:filesystem/types@0.2.2': typeof WasiFilesystemTypes,
-  'wasi:io/error@0.2.2': typeof WasiIoError,
-  'wasi:io/streams@0.2.2': typeof WasiIoStreams,
+  "mtp:core/host-callbacks@0.2.0": typeof MtpCoreHostCallbacks,
+  "mtp:core/types@0.2.0": typeof MtpCoreTypes,
+  "wasi:cli/environment@0.2.2": typeof WasiCliEnvironment,
+  "wasi:cli/exit@0.2.2": typeof WasiCliExit,
+  "wasi:cli/stderr@0.2.2": typeof WasiCliStderr,
+  "wasi:cli/stdin@0.2.2": typeof WasiCliStdin,
+  "wasi:cli/stdout@0.2.2": typeof WasiCliStdout,
+  "wasi:clocks/wall-clock@0.2.2": typeof WasiClocksWallClock,
+  "wasi:filesystem/preopens@0.2.2": typeof WasiFilesystemPreopens,
+  "wasi:filesystem/types@0.2.2": typeof WasiFilesystemTypes,
+  "wasi:io/error@0.2.2": typeof WasiIoError,
+  "wasi:io/streams@0.2.2": typeof WasiIoStreams,
 }
 export interface Root {
-  'mtp:core/bridge@0.2.0': typeof MtpCoreBridge,
-  bridge: typeof MtpCoreBridge,
+  "mtp:core/bridge@0.2.0": typeof MtpCoreBridgeExports,
+  bridge: typeof MtpCoreBridgeExports,
+  /** Permanently stop this instance and dispose guest-owned host resources. */
+  readonly _util: { stop(): void; whenIdle(): Promise<void>;  /** Test whether a value is a declared WIT result error from this instance. */
+  isComponentError(value: unknown): value is Error & { readonly payload: unknown }; };
 }
+
+/**
+* Options accepted by `instantiate`.
+*/
+export interface InstantiateOptions {
+  /**
+  * Whether this instance logs debugging information with `console.debug`.
+  * Bindings contain the statements that log only when they were generated
+  * with the `debug` runtime profile.
+  * Defaults to whether the JCO_DEBUG environment variable is set when
+  * instantiation begins. Later changes to the options or to the
+  * environment do not affect the instance.
+  */
+  debug?: boolean;
+  /**
+  * Called with each trap of this instance as it happens, in whichever
+  * task: including one a guest left running, which no call of the host's
+  * would otherwise fail for. Not called for stopping the instance, which
+  * it may do itself.
+  */
+  onTrap?: (error: WebAssembly.RuntimeError) => void;
+  /** Runtime overrides for this instance. */
+  shim?: {
+    /** Platform globals used instead of those on `globalThis`. */
+    globals?: {
+      /**
+      * The WebAssembly implementation used by this instance,
+      * including by the default `instantiateCore`. Defaults to
+      * `globalThis.WebAssembly`.
+      */
+      WebAssembly?: typeof WebAssembly;
+    };
+  };
+}
+
 
 /**
 * Instantiates this component with the provided imports and
@@ -49,15 +87,20 @@ export interface Root {
 * identified by `path` and returning its compiled
 * `WebAssembly.Module` object. This would use the
 * `WebAssembly.Module` constructor on the web, for example.
+*
+* The optional `options` argument configures instantiation; see
+* `InstantiateOptions`.
 */
 export function instantiate(
 getCoreModule: (path: string) => WebAssembly.Module,
 imports: ImportObject,
-instantiateCore?: (module: WebAssembly.Module, imports: Record<string, any>) => WebAssembly.Instance
+instantiateCore?: (module: WebAssembly.Module, imports: Record<string, any>) => WebAssembly.Instance,
+options?: InstantiateOptions
 ): Root;
 export function instantiate(
 getCoreModule: (path: string) => WebAssembly.Module | Promise<WebAssembly.Module>,
 imports: ImportObject,
-instantiateCore?: (module: WebAssembly.Module, imports: Record<string, any>) => WebAssembly.Instance | Promise<WebAssembly.Instance>
+instantiateCore?: (module: WebAssembly.Module, imports: Record<string, any>) => WebAssembly.Instance | Promise<WebAssembly.Instance>,
+options?: InstantiateOptions
 ): Root | Promise<Root>;
 
